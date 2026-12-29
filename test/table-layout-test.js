@@ -122,6 +122,27 @@ describe('tableLayout', function () {
       return cell;
     }
 
+    it('does not rescan the first cell for every position in a full rectangle', function () {
+      const cells = Array.from({ length: 10 }, (_, y) => [mc('a', y, 0), mc('b', y, 1)]);
+      const readX = jest.fn(() => 0);
+      Object.defineProperty(cells[0][0], 'x', { get: readX });
+
+      fillInTable(cells);
+
+      expect(readX.mock.calls.length).toBeLessThan(cells.length);
+    });
+
+    it('fills a gap even when every row has the expected number of cells', function () {
+      const cells = [
+        [mc('a', 0, 0), mc('b', 0, 0)],
+        [mc('c', 1, 0), mc('d', 1, 1)],
+      ];
+
+      fillInTable(cells);
+
+      expect(cells[0][2]).toMatchObject({ x: 1, y: 0, content: '' });
+    });
+
     it('will blank out individual cells', function () {
       let cells = [[mc('a', 0, 1)], [mc('b', 1, 0)]];
       fillInTable(cells);

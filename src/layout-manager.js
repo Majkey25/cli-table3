@@ -124,10 +124,25 @@ const { ColSpanCell, RowSpanCell } = Cell;
     row.splice(x, 0, cell);
   }
 
+  function isFullRectangle(table, width) {
+    // Check every index explicitly, since array iteration methods skip holes.
+    for (let y = 0; y < table.length; y++) {
+      const row = table[y];
+      if (!row || row.length !== width) return false;
+      for (let x = 0; x < width; x++) {
+        const cell = row[x];
+        if (!cell || cell.x !== x || cell.y !== y || cell.rowSpan !== 1 || cell.colSpan !== 1) return false;
+      }
+    }
+    return true;
+  }
+
   function fillInTable(table) {
     let h_max = maxHeight(table);
     let w_max = maxWidth(table);
     debug(`Max rows: ${h_max}; Max cols: ${w_max}`);
+    if (isFullRectangle(table, w_max)) return;
+
     for (let y = 0; y < h_max; y++) {
       for (let x = 0; x < w_max; x++) {
         if (!conflictExists(table, x, y)) {
